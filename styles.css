@@ -30,6 +30,9 @@ nav { display: grid; gap: 8px; margin-top: 56px; }
 
 main { padding: 44px clamp(24px, 4vw, 64px) 80px; overflow: hidden; }
 .topbar { display: flex; align-items: end; justify-content: space-between; gap: 30px; }
+.topbar-actions { display: flex; align-items: center; gap: 12px; }
+.sync-prototype-card { display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 12px; border: 1px solid var(--border); border-radius: 11px; background: #fff; }
+.sync-prototype-card span { max-width: 190px; color: var(--muted); font-size: 10px; font-weight: 700; }
 .eyebrow { margin: 0 0 8px; color: var(--indigo); font-size: 11px; font-weight: 800; letter-spacing: .14em; }
 h1, h2, h3 { margin: 0; font-family: "Manrope", sans-serif; color: #131b2f; }
 h1 { max-width: 720px; font-size: clamp(30px, 4vw, 48px); line-height: 1.08; letter-spacing: -.035em; }
@@ -129,6 +132,8 @@ dialog::backdrop { background: #11182799; backdrop-filter: blur(3px); }
   .privacy-card { display: none; }
   main { padding: 28px 16px 60px; }
   .topbar { align-items: flex-start; flex-direction: column; }
+  .topbar-actions { width: 100%; align-items: stretch; flex-direction: column-reverse; }
+  .sync-prototype-card { justify-content: space-between; }
   .metric-grid { grid-template-columns: 1fr 1fr; }
   .toolbar { width: 100%; flex-wrap: wrap; }
   .funnel-stages { width: 100%; justify-content: space-between; gap: 8px; }

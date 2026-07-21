@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Backend foundation prototype
+
+- Added a schema-versioned workspace and legacy-data migration.
+- Added opportunity event history and pilot metrics.
+- Added conflict-aware mock cloud synchronization and a visible sync control.
+- Expanded tests for revisions, merging, migrations, and stale writes.
+
 ## 1.1.0 — Portfolio release
 
 - Added CSV import with normalization and validation.

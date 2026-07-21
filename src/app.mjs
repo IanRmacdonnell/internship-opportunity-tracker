@@ -3,10 +3,16 @@ import { calculateScore, priorityTier } from "./scoring.mjs";
 import { SAMPLE_OPPORTUNITIES } from "./sample-data.mjs";
 import { importOpportunitiesFromCsv } from "./import.mjs";
 import { funnelMetrics, opportunityHealth } from "./insights.mjs";
+import { commitWorkspace, migrateStoredWorkspace, pilotMetrics } from "./workspace.mjs";
+import { createStorageBackend, syncWorkspace } from "./mock-backend.mjs";
 
 const STORAGE_KEY = "opportunity-os-data-v1";
+const WORKSPACE_KEY = "opportunity-os-workspace-v2";
+const mockBackend = createStorageBackend(localStorage);
+const initialWorkspace = loadWorkspace();
 const state = {
-  opportunities: loadOpportunities(),
+  workspace: initialWorkspace,
+  opportunities: initialWorkspace.opportunities,
   search: "",
   status: "all",
 };
@@ -16,17 +22,26 @@ const emptyState = document.querySelector("#empty-state");
 const dialog = document.querySelector("#role-dialog");
 const form = document.querySelector("#role-form");
 
-function loadOpportunities() {
+function loadWorkspace() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return Array.isArray(saved) ? saved : structuredClone(SAMPLE_OPPORTUNITIES);
+    const saved = JSON.parse(localStorage.getItem(WORKSPACE_KEY) || localStorage.getItem(STORAGE_KEY));
+    return migrateStoredWorkspace(saved, { fallback: structuredClone(SAMPLE_OPPORTUNITIES) });
   } catch {
-    return structuredClone(SAMPLE_OPPORTUNITIES);
+    return migrateStoredWorkspace(null, { fallback: structuredClone(SAMPLE_OPPORTUNITIES) });
   }
 }
 
-function persist() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.opportunities));
+function persist(event = null) {
+  state.workspace = commitWorkspace(state.workspace, state.opportunities, event);
+  state.opportunities = state.workspace.opportunities;
+  localStorage.setItem(WORKSPACE_KEY, JSON.stringify(state.workspace));
+  renderSyncStatus();
+}
+
+function renderSyncStatus(message = "") {
+  const metrics = pilotMetrics(state.workspace);
+  const label = message || `Local revision ${state.workspace.revision} · ${metrics.recordedActions} events`;
+  document.querySelector("#sync-status").textContent = label;
 }
 
 function escapeHtml(value) {
@@ -116,7 +131,7 @@ form.addEventListener("submit", (event) => {
     factors: Object.fromEntries(["fit", "prestige", "recency", "urgency", "network"].map((key) => [key, Number(data.get(key))])),
     nextAction: data.get("nextAction").trim(),
   });
-  persist();
+  persist({ type: "opportunity.created", opportunityId: state.opportunities.at(-1).id });
   form.reset();
   dialog.close();
   render();
@@ -126,8 +141,12 @@ rows.addEventListener("change", (event) => {
   const id = event.target.dataset.statusId;
   if (!id) return;
   const opportunity = state.opportunities.find((item) => item.id === id);
-  if (opportunity) opportunity.status = event.target.value;
-  persist();
+  const previousStatus = opportunity?.status;
+  if (opportunity) {
+    opportunity.status = event.target.value;
+    opportunity.updatedAt = new Date().toISOString();
+  }
+  persist({ type: "opportunity.status_changed", opportunityId: id, metadata: { from: previousStatus, to: event.target.value } });
   render();
 });
 
@@ -135,7 +154,7 @@ rows.addEventListener("click", (event) => {
   const id = event.target.dataset.deleteId;
   if (!id) return;
   state.opportunities = state.opportunities.filter((item) => item.id !== id);
-  persist();
+  persist({ type: "opportunity.deleted", opportunityId: id });
   render();
 });
 
@@ -157,18 +176,36 @@ csvFile.addEventListener("change", async () => {
     return;
   }
   state.opportunities = [...state.opportunities, ...imported];
-  persist();
+  persist({ type: "opportunity.imported", metadata: { count: imported.length } });
   csvFile.value = "";
   render();
 });
 
 document.querySelector("#reset-data").addEventListener("click", () => {
   state.opportunities = structuredClone(SAMPLE_OPPORTUNITIES);
-  persist();
+  persist({ type: "workspace.sample_restored" });
   render();
 });
 
+document.querySelector("#sync-prototype").addEventListener("click", async () => {
+  const button = document.querySelector("#sync-prototype");
+  button.disabled = true;
+  renderSyncStatus("Syncing local prototype…");
+  try {
+    state.workspace = await syncWorkspace(state.workspace, mockBackend);
+    state.opportunities = state.workspace.opportunities;
+    localStorage.setItem(WORKSPACE_KEY, JSON.stringify(state.workspace));
+    render();
+    renderSyncStatus(`Mock cloud synced · revision ${state.workspace.revision}`);
+  } catch (error) {
+    renderSyncStatus(`Sync needs review: ${error.message}`);
+  } finally {
+    button.disabled = false;
+  }
+});
+
 render();
+renderSyncStatus();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
