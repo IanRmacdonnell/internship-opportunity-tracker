@@ -58,6 +58,12 @@ npm test
 npm run build
 ```
 
+## Local backend prototype
+
+The application now stores data in a versioned workspace document rather than an unstructured browser array. It includes automatic v1 migration, revision numbers, opportunity timestamps, an append-only product event history, conflict detection, deterministic merging, and a storage-agnostic pull/push contract.
+
+The visible **Sync prototype** control uses a second browser store as a mock cloud. This lets the migration, event vocabulary, and sync rules mature before the same adapter boundary is connected to authentication and PostgreSQL.
+
 ## CSV format
 
 Import a CSV with `company` and `role` columns. Optional columns include `lane`, `status`, `posted_date`, `deadline`, `next_action`, `fit`, `prestige`, `recency`, `urgency`, and `network`.
@@ -81,6 +87,8 @@ This public repository contains only synthetic sample opportunities. Real applic
 - Calendar and email reminders
 - Google Sheets synchronization
 - A small backend for encrypted multi-device sync
+
+The implementation sequence is documented in [docs/backend-roadmap.md](docs/backend-roadmap.md).
 
 ## Technical notes
 
