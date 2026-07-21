@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A privacy-first internship opportunity tracker with weighted scoring and next-action prioritization." />
+    <title>Opportunity OS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Opportunity OS home">
+          <span class="brand-mark">O</span>
+          <span>Opportunity OS</span>
+        </a>
+
+        <nav aria-label="Primary navigation">
+          <a class="nav-item active" href="#pipeline"><span>◆</span> Pipeline</a>
+          <a class="nav-item" href="#insights"><span>◒</span> Insights</a>
+          <a class="nav-item" href="#about"><span>◎</span> About</a>
+        </nav>
+
+        <div class="privacy-card">
+          <span class="privacy-icon">⌁</span>
+          <div>
+            <strong>Local-first</strong>
+            <p>Your changes stay in this browser.</p>
+          </div>
+        </div>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">SUMMER 2027 SEARCH</p>
+            <h1>Turn applications into a system.</h1>
+            <p class="subtitle">Rank opportunities by fit, timing, and career signal—then focus on the next best action.</p>
+          </div>
+          <button id="add-role" class="primary-button">+ Add opportunity</button>
+        </header>
+
+        <section id="insights" class="metric-grid" aria-label="Search metrics">
+          <article class="metric-card accent-indigo">
+            <span>Active opportunities</span>
+            <strong id="metric-active">0</strong>
+            <small>Across your pipeline</small>
+          </article>
+          <article class="metric-card accent-green">
+            <span>Must apply</span>
+            <strong id="metric-priority">0</strong>
+            <small>Score of 85 or higher</small>
+          </article>
+          <article class="metric-card accent-amber">
+            <span>Applications sent</span>
+            <strong id="metric-applied">0</strong>
+            <small id="metric-rate">0% conversion</small>
+          </article>
+          <article class="metric-card accent-blue">
+            <span>Average fit</span>
+            <strong id="metric-fit">0</strong>
+            <small>Weighted opportunity score</small>
+          </article>
+        </section>
+
+        <section id="pipeline" class="workspace-card">
+          <div class="workspace-header">
+            <div>
+              <p class="eyebrow">PRIORITIZED PIPELINE</p>
+              <h2>Opportunities</h2>
+            </div>
+            <div class="toolbar">
+              <label class="search-box">
+                <span>⌕</span>
+                <input id="search" type="search" placeholder="Search company or role" />
+              </label>
+              <select id="status-filter" aria-label="Filter by status">
+                <option value="all">All statuses</option>
+                <option value="Watching">Watching</option>
+                <option value="Ready">Ready</option>
+                <option value="Applied">Applied</option>
+                <option value="Interviewing">Interviewing</option>
+              </select>
+              <button id="export-data" class="secondary-button">Export JSON</button>
+              <button id="reset-data" class="icon-button" title="Restore sample data" aria-label="Restore sample data">↻</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Opportunity</th>
+                  <th>Lane</th>
+                  <th>Score</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Next action</th>
+                  <th aria-label="Actions"></th>
+                </tr>
+              </thead>
+              <tbody id="opportunity-rows"></tbody>
+            </table>
+          </div>
+          <div id="empty-state" class="empty-state" hidden>
+            <span>⌕</span>
+            <h3>No opportunities found</h3>
+            <p>Try a different search or add a new role.</p>
+          </div>
+        </section>
+
+        <section id="about" class="about-grid">
+          <article>
+            <p class="eyebrow">DECISION MODEL</p>
+            <h2>A score with a reason.</h2>
+            <p>Every opportunity is ranked using five transparent factors: role fit, career signal, posting recency, urgency, and network strength.</p>
+          </article>
+          <div class="weight-list">
+            <div><span>Role fit</span><strong>40%</strong></div>
+            <div><span>Career signal</span><strong>20%</strong></div>
+            <div><span>Recency</span><strong>15%</strong></div>
+            <div><span>Urgency</span><strong>15%</strong></div>
+            <div><span>Network edge</span><strong>10%</strong></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="role-dialog">
+      <form id="role-form" method="dialog">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">NEW OPPORTUNITY</p>
+            <h2>Add to your pipeline</h2>
+          </div>
+          <button class="close-button" value="cancel" formmethod="dialog" aria-label="Close">×</button>
+        </div>
+        <div class="form-grid">
+          <label>Company<input name="company" required maxlength="80" /></label>
+          <label>Role<input name="role" required maxlength="120" /></label>
+          <label>Career lane
+            <select name="lane">
+              <option>Product</option><option>Technical Product</option><option>Software</option><option>Business Technology</option><option>Data / AI</option>
+            </select>
+          </label>
+          <label>Status
+            <select name="status">
+              <option>Watching</option><option>Ready</option><option>Applied</option><option>Interviewing</option>
+            </select>
+          </label>
+          <label>Role fit <output>8</output><input name="fit" type="range" min="1" max="10" value="8" /></label>
+          <label>Career signal <output>7</output><input name="prestige" type="range" min="1" max="10" value="7" /></label>
+          <label>Recency <output>8</output><input name="recency" type="range" min="1" max="10" value="8" /></label>
+          <label>Urgency <output>7</output><input name="urgency" type="range" min="1" max="10" value="7" /></label>
+          <label>Network edge <output>4</output><input name="network" type="range" min="1" max="10" value="4" /></label>
+          <label class="full-width">Next action<input name="nextAction" required maxlength="160" placeholder="Tailor resume and apply" /></label>
+        </div>
+        <div class="dialog-actions">
+          <button value="cancel" formmethod="dialog" class="secondary-button">Cancel</button>
+          <button value="default" class="primary-button">Add opportunity</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/app.mjs"></script>
+  </body>
+</html>
