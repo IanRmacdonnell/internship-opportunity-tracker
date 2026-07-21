@@ -5,10 +5,12 @@ import { importOpportunitiesFromCsv } from "./import.mjs";
 import { funnelMetrics, opportunityHealth } from "./insights.mjs";
 import { commitWorkspace, migrateStoredWorkspace, pilotMetrics } from "./workspace.mjs";
 import { createStorageBackend, syncWorkspace } from "./mock-backend.mjs";
+import { createHttpBackend } from "./http-backend.mjs";
 
 const STORAGE_KEY = "opportunity-os-data-v1";
 const WORKSPACE_KEY = "opportunity-os-workspace-v2";
-const mockBackend = createStorageBackend(localStorage);
+const backendMode = new URLSearchParams(location.search).get("backend") === "http" ? "http" : "browser";
+const mockBackend = backendMode === "http" ? createHttpBackend({ token: "demo-user" }) : createStorageBackend(localStorage);
 const initialWorkspace = loadWorkspace();
 const state = {
   workspace: initialWorkspace,
@@ -196,7 +198,7 @@ document.querySelector("#sync-prototype").addEventListener("click", async () => 
     state.opportunities = state.workspace.opportunities;
     localStorage.setItem(WORKSPACE_KEY, JSON.stringify(state.workspace));
     render();
-    renderSyncStatus(`Mock cloud synced · revision ${state.workspace.revision}`);
+    renderSyncStatus(`${backendMode === "http" ? "Local API" : "Mock cloud"} synced · revision ${state.workspace.revision}`);
   } catch (error) {
     renderSyncStatus(`Sync needs review: ${error.message}`);
   } finally {
