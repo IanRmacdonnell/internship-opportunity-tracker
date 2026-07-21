@@ -1,5 +1,8 @@
 # Opportunity OS
 
+[![CI](https://github.com/IanRmacdonnell/internship-opportunity-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/IanRmacdonnell/internship-opportunity-tracker/actions/workflows/ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-6558e8)](https://ianrmacdonnell.github.io/internship-opportunity-tracker/)
+
 A privacy-first internship opportunity tracker that turns a scattered job search into a prioritized action system.
 
 Instead of treating every listing equally, Opportunity OS scores each role using transparent decision factors—role fit, career signal, recency, urgency, and network strength—then surfaces the opportunities worth acting on first.
