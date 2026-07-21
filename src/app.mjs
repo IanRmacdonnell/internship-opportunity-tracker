@@ -1,6 +1,8 @@
 import "../styles.css";
 import { calculateScore, priorityTier } from "./scoring.mjs";
 import { SAMPLE_OPPORTUNITIES } from "./sample-data.mjs";
+import { importOpportunitiesFromCsv } from "./import.mjs";
+import { funnelMetrics, opportunityHealth } from "./insights.mjs";
 
 const STORAGE_KEY = "opportunity-os-data-v1";
 const state = {
@@ -49,6 +51,7 @@ function render() {
   const opportunities = visibleOpportunities();
   rows.innerHTML = opportunities.map((opportunity) => {
     const tier = priorityTier(opportunity.score);
+    const health = opportunityHealth(opportunity);
     const initials = opportunity.company.split(/\s+/).slice(0, 2).map((word) => word[0]).join("");
     return `
       <tr>
@@ -57,8 +60,9 @@ function render() {
         <td><div class="score-cell"><strong>${opportunity.score}</strong><span><i style="width:${opportunity.score}%"></i></span></div></td>
         <td><span class="priority priority-${tier.toLowerCase().replaceAll(" ", "-").replaceAll("/", "-")}">${tier}</span></td>
         <td><select class="inline-status" data-status-id="${escapeHtml(opportunity.id)}" aria-label="Status for ${escapeHtml(opportunity.company)}">
-          ${["Watching", "Ready", "Applied", "Interviewing"].map((status) => `<option ${status === opportunity.status ? "selected" : ""}>${status}</option>`).join("")}
+          ${["Watching", "Ready", "Applied", "Interviewing", "Offer", "Closed"].map((status) => `<option ${status === opportunity.status ? "selected" : ""}>${status}</option>`).join("")}
         </select></td>
+        <td><span class="health health-${health.tone}">${escapeHtml(health.label)}</span></td>
         <td class="next-action">${escapeHtml(opportunity.nextAction)}</td>
         <td><button class="row-menu" data-delete-id="${escapeHtml(opportunity.id)}" aria-label="Delete ${escapeHtml(opportunity.company)}">×</button></td>
       </tr>`;
@@ -76,6 +80,10 @@ function updateMetrics() {
   document.querySelector("#metric-applied").textContent = applied;
   document.querySelector("#metric-rate").textContent = `${state.opportunities.length ? Math.round((applied / state.opportunities.length) * 100) : 0}% in motion`;
   document.querySelector("#metric-fit").textContent = scored.length ? Math.round(scored.reduce((sum, score) => sum + score, 0) / scored.length) : 0;
+  const funnel = funnelMetrics(state.opportunities);
+  document.querySelector("#funnel-applied").textContent = `${funnel.applicationRate}%`;
+  document.querySelector("#funnel-interview").textContent = `${funnel.interviewRate}%`;
+  document.querySelector("#funnel-offer").textContent = `${funnel.offerRate}%`;
 }
 
 document.querySelector("#search").addEventListener("input", (event) => {
@@ -103,6 +111,8 @@ form.addEventListener("submit", (event) => {
     role: data.get("role").trim(),
     lane: data.get("lane"),
     status: data.get("status"),
+    postedDate: data.get("postedDate"),
+    deadline: data.get("deadline"),
     factors: Object.fromEntries(["fit", "prestige", "recency", "urgency", "network"].map((key) => [key, Number(data.get(key))])),
     nextAction: data.get("nextAction").trim(),
   });
@@ -136,6 +146,22 @@ document.querySelector("#export-data").addEventListener("click", () => {
   URL.revokeObjectURL(link.href);
 });
 
+const csvFile = document.querySelector("#csv-file");
+document.querySelector("#import-csv").addEventListener("click", () => csvFile.click());
+csvFile.addEventListener("change", async () => {
+  const [file] = csvFile.files;
+  if (!file) return;
+  const imported = importOpportunitiesFromCsv(await file.text());
+  if (!imported.length) {
+    window.alert("No valid rows found. Include at least company and role columns.");
+    return;
+  }
+  state.opportunities = [...state.opportunities, ...imported];
+  persist();
+  csvFile.value = "";
+  render();
+});
+
 document.querySelector("#reset-data").addEventListener("click", () => {
   state.opportunities = structuredClone(SAMPLE_OPPORTUNITIES);
   persist();
@@ -143,3 +169,7 @@ document.querySelector("#reset-data").addEventListener("click", () => {
 });
 
 render();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+}

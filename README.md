@@ -20,6 +20,10 @@ Internship searches quickly become noisy: saved links, duplicate listings, diffe
 - Editable application pipeline
 - Local browser persistence with `localStorage`
 - JSON export for data portability
+- CSV import with safe defaults and field normalization
+- Deadline warnings and stale-listing detection
+- Application-to-interview-to-offer funnel analytics
+- Installable offline-first PWA shell
 - Responsive dashboard UI
 - Synthetic demo data—no personal application information is committed
 
@@ -51,16 +55,28 @@ npm test
 npm run build
 ```
 
+## CSV format
+
+Import a CSV with `company` and `role` columns. Optional columns include `lane`, `status`, `posted_date`, `deadline`, `next_action`, `fit`, `prestige`, `recency`, `urgency`, and `network`.
+
+```csv
+company,role,lane,status,deadline,fit,next_action
+Northstar Labs,APM Intern,Product,Ready,2026-08-01,9,Tailor resume and apply
+```
+
+## Live demo and quality gates
+
+The repository includes GitHub Actions workflows that run the complete test/build suite and deploy the production bundle to GitHub Pages. The demo contains synthetic data only and stores edits locally in the browser.
+
 ## Privacy
 
 This public repository contains only synthetic sample opportunities. Real application records, contacts, private company work, resumes, spreadsheets, and environment files are intentionally excluded.
 
 ## What I would build next
 
-- CSV/Google Sheets import with field mapping
 - Role-specific resume matching
-- Deadline reminders and stale-listing checks
-- Application funnel analytics
+- Calendar and email reminders
+- Google Sheets synchronization
 - A small backend for encrypted multi-device sync
 
 ## Technical notes

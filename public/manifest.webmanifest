@@ -1,0 +1,10 @@
+{
+  "name": "Opportunity OS",
+  "short_name": "Opportunity OS",
+  "description": "A privacy-first internship opportunity tracker.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#111a2e",
+  "icons": []
+}

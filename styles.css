@@ -50,6 +50,14 @@ h2 { font-size: 24px; letter-spacing: -.02em; }
 .metric-card small { font-size: 11px; }
 .accent-indigo { --accent: #6558e8; } .accent-green { --accent: #20a374; } .accent-amber { --accent: #e89d32; } .accent-blue { --accent: #3b82d0; }
 
+.funnel-card { display: flex; align-items: center; justify-content: space-between; gap: 28px; margin: 0 0 22px; padding: 22px 24px; border: 1px solid var(--border); border-radius: 14px; background: linear-gradient(120deg, #fff, #f7f6ff); }
+.funnel-stages { display: flex; align-items: center; gap: 20px; }
+.funnel-stages div { min-width: 104px; text-align: center; }
+.funnel-stages strong, .funnel-stages span { display: block; }
+.funnel-stages strong { font: 800 23px "Manrope", sans-serif; color: #272159; }
+.funnel-stages span { margin-top: 3px; color: var(--muted); font-size: 10px; }
+.funnel-stages i { width: 34px; height: 1px; background: #dcd8fb; }
+
 .workspace-card { border: 1px solid var(--border); border-radius: 15px; background: #fff; box-shadow: 0 8px 32px #25304a0b; }
 .workspace-header { display: flex; justify-content: space-between; gap: 22px; padding: 22px 24px; border-bottom: 1px solid var(--border); }
 .toolbar { display: flex; align-items: center; gap: 8px; }
@@ -77,6 +85,10 @@ tbody tr:hover { background: #fbfbfe; }
 .priority-apply-if-time { color: #a2640b; background: #fff1d6; }
 .priority-watch---network, .priority-low-priority { color: #687386; background: #eef1f5; }
 .inline-status { min-width: 112px; padding: 7px 9px; font-size: 11px; }
+.health { display: inline-block; padding: 5px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; white-space: nowrap; }
+.health-healthy { color: #087154; background: #dcf6ed; }
+.health-warning { color: #995c08; background: #fff1d6; }
+.health-danger { color: #a73737; background: #ffe4e4; }
 .next-action { max-width: 230px; color: #667085; }
 .row-menu { width: 28px; height: 28px; border: 0; border-radius: 6px; color: #9aa2b1; background: transparent; font-size: 18px; }
 .row-menu:hover { color: #c24141; background: #fff0f0; }
@@ -108,6 +120,7 @@ dialog::backdrop { background: #11182799; backdrop-filter: blur(3px); }
 @media (max-width: 1100px) {
   .metric-grid { grid-template-columns: repeat(2, 1fr); }
   .workspace-header { align-items: flex-start; flex-direction: column; }
+  .funnel-card { align-items: flex-start; flex-direction: column; }
 }
 @media (max-width: 760px) {
   .app-shell { display: block; }
@@ -118,6 +131,8 @@ dialog::backdrop { background: #11182799; backdrop-filter: blur(3px); }
   .topbar { align-items: flex-start; flex-direction: column; }
   .metric-grid { grid-template-columns: 1fr 1fr; }
   .toolbar { width: 100%; flex-wrap: wrap; }
+  .funnel-stages { width: 100%; justify-content: space-between; gap: 8px; }
+  .funnel-stages i { width: 12px; }
   .search-box { flex: 1; }
   .search-box input { width: 100%; }
   .about-grid { grid-template-columns: 1fr; gap: 30px; padding: 28px; }
