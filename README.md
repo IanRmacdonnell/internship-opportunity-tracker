@@ -64,6 +64,16 @@ The application now stores data in a versioned workspace document rather than an
 
 The visible **Sync prototype** control uses a second browser store as a mock cloud. This lets the migration, event vocabulary, and sync rules mature before the same adapter boundary is connected to authentication and PostgreSQL.
 
+Run the local HTTP integration backend in a second terminal:
+
+```bash
+npm run api
+```
+
+Then open `http://127.0.0.1:5173/?backend=http`. The API uses mock Bearer identities, isolates each user's workspace, rejects stale revisions, and provides a non-mutating migration preview. It is an integration prototype, not production authentication.
+
+`server/schema.sql` defines the production-facing PostgreSQL contract for users, workspaces, opportunities, events, reminders, and imports. Every user-owned table enables row-level security, while reminder jobs use unique idempotency keys. The mock API also exercises user-scoped export and deletion before a hosted service is selected.
+
 ## CSV format
 
 Import a CSV with `company` and `role` columns. Optional columns include `lane`, `status`, `posted_date`, `deadline`, `next_action`, `fit`, `prestige`, `recency`, `urgency`, and `network`.
