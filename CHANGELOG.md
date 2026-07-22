@@ -2,6 +2,10 @@
 
 ## Unreleased — Backend foundation prototype
 
+- Added a Target List-aware Google Sheets CSV bridge with an approval preview.
+- Added actionable-row filtering, canonical URL deduplication, score provenance, and one-click rollback.
+- Preserved locally owned application status and next actions across repeat spreadsheet imports.
+- Added multiline Google Sheets CSV parsing and synthetic Target List fixtures.
 - Added a schema-versioned workspace and legacy-data migration.
 - Added opportunity event history and pilot metrics.
 - Added conflict-aware mock cloud synchronization and a visible sync control.
@@ -9,7 +13,7 @@
 - Added a local HTTP API and browser adapter with mock Bearer identities.
 - Added user-isolation, migration-preview, export, deletion, and conflict integration tests.
 - Added a PostgreSQL schema with row-level security and idempotent reminder contracts.
-- Expanded the suite to 20 tests.
+- Expanded the suite to 32 tests plus a live two-account Supabase smoke test.
 
 ## 1.1.0 — Portfolio release
 

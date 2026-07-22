@@ -6,28 +6,41 @@ const DEFAULT_FACTORS = Object.freeze({
   network: 3,
 });
 
-function splitCsvLine(line) {
-  const cells = [];
+function parseCsvMatrix(text) {
+  const rows = [];
+  let row = [];
   let value = "";
   let quoted = false;
+  const input = String(text).replace(/^\uFEFF/, "");
 
-  for (let index = 0; index < line.length; index += 1) {
-    const character = line[index];
-    if (character === '"' && quoted && line[index + 1] === '"') {
+  for (let index = 0; index < input.length; index += 1) {
+    const character = input[index];
+    if (character === '"' && quoted && input[index + 1] === '"') {
       value += '"';
       index += 1;
     } else if (character === '"') {
       quoted = !quoted;
     } else if (character === "," && !quoted) {
-      cells.push(value.trim());
+      row.push(value.trim());
+      value = "";
+    } else if ((character === "\n" || character === "\r") && !quoted) {
+      if (character === "\r" && input[index + 1] === "\n") index += 1;
+      row.push(value.trim());
+      if (row.some((cell) => cell)) rows.push(row);
+      row = [];
       value = "";
     } else {
       value += character;
     }
   }
 
-  cells.push(value.trim());
-  return cells;
+  row.push(value.trim());
+  if (row.some((cell) => cell)) rows.push(row);
+  return rows;
+}
+
+function normalizeHeader(header) {
+  return header.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
 }
 
 function clampFactor(value, fallback) {
@@ -36,12 +49,11 @@ function clampFactor(value, fallback) {
 }
 
 export function parseCsv(text) {
-  const lines = String(text).replace(/^\uFEFF/, "").split(/\r?\n/).filter((line) => line.trim());
-  if (lines.length < 2) return [];
+  const matrix = parseCsvMatrix(text);
+  if (matrix.length < 2) return [];
 
-  const headers = splitCsvLine(lines[0]).map((header) => header.trim().toLowerCase().replaceAll(" ", "_"));
-  return lines.slice(1).map((line) => {
-    const values = splitCsvLine(line);
+  const headers = matrix[0].map(normalizeHeader);
+  return matrix.slice(1).map((values) => {
     return Object.fromEntries(headers.map((header, index) => [header, values[index] ?? ""]));
   });
 }

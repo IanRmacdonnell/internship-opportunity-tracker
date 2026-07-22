@@ -15,6 +15,14 @@ export function calculateScore(factors) {
   return Math.round(weighted * 10);
 }
 
+export function opportunityScore(opportunity) {
+  const raw = opportunity?.importedScore;
+  const imported = raw === null || raw === undefined || raw === "" ? Number.NaN : Number(raw);
+  return Number.isFinite(imported)
+    ? Math.max(0, Math.min(100, Math.round(imported)))
+    : calculateScore(opportunity?.factors);
+}
+
 export function priorityTier(score) {
   if (score >= 85) return "Must Apply";
   if (score >= 75) return "Strong Apply";

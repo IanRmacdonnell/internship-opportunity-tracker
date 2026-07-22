@@ -6,11 +6,19 @@
   "scripts": {
     "dev": "vite",
     "api": "node server/mock-api.mjs",
+    "supabase:start": "supabase start",
+    "supabase:reset": "supabase db reset",
+    "supabase:test": "node scripts/local-supabase-smoke.mjs",
+    "test:supabase:integration": "npm run supabase:test",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test"
   },
   "devDependencies": {
+    "supabase": "2.109.1",
     "vite": "^7.0.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.110.8"
   }
 }

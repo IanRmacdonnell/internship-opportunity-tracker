@@ -5,8 +5,8 @@ dist/
 !.env.example
 *.xlsx
 *.csv
+!test/fixtures/*.csv
 *.tsv
 *.log
 .DS_Store
 Thumbs.db
-
