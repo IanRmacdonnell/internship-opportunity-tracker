@@ -20,7 +20,7 @@
         </a>
 
         <nav aria-label="Primary navigation">
-          <a class="nav-item active" href="#pipeline"><span>◆</span> Pipeline</a>
+          <a class="nav-item active" href="#opportunities"><span>◆</span> Opportunities</a>
           <a class="nav-item" href="#insights"><span>◒</span> Insights</a>
           <a class="nav-item" href="#about"><span>◎</span> About</a>
         </nav>
@@ -74,25 +74,11 @@
           </article>
         </section>
 
-        <section class="funnel-card" aria-label="Application funnel">
-          <div>
-            <p class="eyebrow">APPLICATION FUNNEL</p>
-            <h2>Momentum, not vanity metrics.</h2>
-          </div>
-          <div class="funnel-stages">
-            <div><strong id="funnel-applied">0%</strong><span>Applied</span></div>
-            <i aria-hidden="true"></i>
-            <div><strong id="funnel-interview">0%</strong><span>Interview conversion</span></div>
-            <i aria-hidden="true"></i>
-            <div><strong id="funnel-offer">0%</strong><span>Offer conversion</span></div>
-          </div>
-        </section>
-
-        <section id="pipeline" class="workspace-card">
+        <section id="opportunities" class="workspace-card">
           <div class="workspace-header">
             <div>
-              <p class="eyebrow">PRIORITIZED PIPELINE</p>
-              <h2>Opportunities</h2>
+              <p class="eyebrow">OPPORTUNITIES</p>
+              <p class="workspace-intro">A sortable, action-focused view of your internship search.</p>
             </div>
             <div class="toolbar">
               <label class="search-box">
@@ -120,7 +106,9 @@
             <table>
               <thead>
                 <tr>
-                  <th>Opportunity</th>
+                  <th class="row-number" aria-label="Row number">#</th>
+                  <th>Company</th>
+                  <th>Role</th>
                   <th>Lane</th>
                   <th>Score</th>
                   <th>Priority</th>
@@ -164,7 +152,7 @@
             <p class="eyebrow">NEW OPPORTUNITY</p>
             <h2>Add to your pipeline</h2>
           </div>
-          <button class="close-button" value="cancel" formmethod="dialog" aria-label="Close">×</button>
+          <button id="close-role-dialog" class="close-button" type="button" aria-label="Close">×</button>
         </div>
         <div class="form-grid">
           <label>Company<input name="company" required maxlength="80" /></label>
@@ -189,8 +177,8 @@
           <label class="full-width">Next action<input name="nextAction" required maxlength="160" placeholder="Tailor resume and apply" /></label>
         </div>
         <div class="dialog-actions">
-          <button value="cancel" formmethod="dialog" class="secondary-button">Cancel</button>
-          <button value="default" class="primary-button">Add opportunity</button>
+          <button id="cancel-role-dialog" type="button" class="secondary-button">Cancel</button>
+          <button type="submit" class="primary-button">Add opportunity</button>
         </div>
       </form>
     </dialog>

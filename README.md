@@ -3,11 +3,24 @@
 [![CI](https://github.com/IanRmacdonnell/internship-opportunity-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/IanRmacdonnell/internship-opportunity-tracker/actions/workflows/ci.yml)
 [![Live demo](https://img.shields.io/badge/live-demo-6558e8)](https://ianrmacdonnell.github.io/internship-opportunity-tracker/)
 
-A privacy-first internship opportunity tracker that turns a scattered job search into a prioritized action system.
+A privacy-first internship opportunity tracker I built to support my own Summer 2027 search and turn scattered listings into a prioritized action system.
 
 Instead of treating every listing equally, Opportunity OS scores each role using transparent decision factors—role fit, career signal, recency, urgency, and network strength—then surfaces the opportunities worth acting on first.
 
 ![Opportunity OS dashboard](assets/dashboard.png)
+
+[Live demo](https://ianrmacdonnell.github.io/internship-opportunity-tracker/) · [60–90 second demo guide](docs/demo-guide.md)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["Spreadsheet-style opportunity workspace"] --> Logic["Scoring, imports, filters, and next actions"]
+    Logic --> Workspace["Versioned workspace and event history"]
+    Workspace --> Local["Local browser storage"]
+    Workspace --> API["Mock or local HTTP sync"]
+    Workspace --> Supabase["Supabase Auth + RLS"]
+```
 
 ## Why I built it
 
@@ -25,7 +38,7 @@ Internship searches quickly become noisy: saved links, duplicate listings, diffe
 - JSON export for data portability
 - CSV import with safe defaults and field normalization
 - Deadline warnings and stale-listing detection
-- Application-to-interview-to-offer funnel analytics
+- Dense spreadsheet-style opportunity workspace
 - Installable offline-first PWA shell
 - Responsive dashboard UI
 - Optional Supabase email/password authentication and multi-device sync
@@ -131,6 +144,10 @@ This public repository contains only synthetic sample opportunities. Real applic
 - Read-only automatic Target List synchronization after scheduled scans
 - Reminder delivery with retry and idempotency
 - A five-student pilot using consented, non-sensitive records
+
+## Resume-ready description
+
+> Built Opportunity OS, a privacy-first internship tracker for my Summer 2027 search that scores roles by fit, career signal, recency, urgency, and network strength, then organizes next actions in a spreadsheet-style workspace with tested local and Supabase-backed synchronization.
 
 The implementation sequence is documented in [docs/backend-roadmap.md](docs/backend-roadmap.md).
 

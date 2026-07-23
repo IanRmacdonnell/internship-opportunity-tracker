@@ -2,7 +2,7 @@ import "../styles.css";
 import { opportunityScore, priorityTier } from "./scoring.mjs";
 import { SAMPLE_OPPORTUNITIES } from "./sample-data.mjs";
 import { applyImportPreview, isTargetListCsv, previewGenericImport, previewTargetListImport } from "./target-list-import.mjs";
-import { funnelMetrics, opportunityHealth } from "./insights.mjs";
+import { opportunityHealth } from "./insights.mjs";
 import { commitWorkspace, migrateStoredWorkspace, pilotMetrics } from "./workspace.mjs";
 import { createStorageBackend, syncWorkspace } from "./mock-backend.mjs";
 import { createHttpBackend } from "./http-backend.mjs";
@@ -116,7 +116,7 @@ function visibleOpportunities() {
 
 function render() {
   const opportunities = visibleOpportunities();
-  rows.innerHTML = opportunities.map((opportunity) => {
+  rows.innerHTML = opportunities.map((opportunity, index) => {
     const tier = priorityTier(opportunity.score);
     const health = opportunityHealth(opportunity);
     const initials = opportunity.company.split(/\s+/).slice(0, 2).map((word) => word[0]).join("");
@@ -127,7 +127,9 @@ function render() {
     const scoreSource = opportunity.source?.system === "google-sheets" ? "Imported from Target List" : "Calculated in Opportunity OS";
     return `
       <tr>
-        <td><div class="company-cell"><span class="company-logo">${escapeHtml(initials)}</span><div>${companyLabel}<small>${escapeHtml(opportunity.role)}</small></div></div></td>
+        <td class="row-number">${index + 1}</td>
+        <td><div class="company-cell"><span class="company-logo">${escapeHtml(initials)}</span><div>${companyLabel}</div></div></td>
+        <td class="role-cell">${escapeHtml(opportunity.role)}</td>
         <td><span class="lane-tag">${escapeHtml(opportunity.lane)}</span></td>
         <td><div class="score-cell" title="${scoreSource}"><strong>${opportunity.score}</strong><span><i style="width:${opportunity.score}%"></i></span></div></td>
         <td><span class="priority priority-${tier.toLowerCase().replaceAll(" ", "-").replaceAll("/", "-")}">${tier}</span></td>
@@ -152,10 +154,6 @@ function updateMetrics() {
   document.querySelector("#metric-applied").textContent = applied;
   document.querySelector("#metric-rate").textContent = `${state.opportunities.length ? Math.round((applied / state.opportunities.length) * 100) : 0}% in motion`;
   document.querySelector("#metric-fit").textContent = scored.length ? Math.round(scored.reduce((sum, score) => sum + score, 0) / scored.length) : 0;
-  const funnel = funnelMetrics(state.opportunities);
-  document.querySelector("#funnel-applied").textContent = `${funnel.applicationRate}%`;
-  document.querySelector("#funnel-interview").textContent = `${funnel.interviewRate}%`;
-  document.querySelector("#funnel-offer").textContent = `${funnel.offerRate}%`;
 }
 
 document.querySelector("#search").addEventListener("input", (event) => {
@@ -168,10 +166,30 @@ document.querySelector("#status-filter").addEventListener("change", (event) => {
   render();
 });
 
-document.querySelector("#add-role").addEventListener("click", () => dialog.showModal());
+function syncRangeOutputs() {
+  form.querySelectorAll('input[type="range"]').forEach((input) => {
+    input.closest("label").querySelector("output").value = input.value;
+  });
+}
+
+function closeRoleDialog() {
+  dialog.close("cancel");
+}
+
+document.querySelector("#add-role").addEventListener("click", () => {
+  form.reset();
+  syncRangeOutputs();
+  dialog.showModal();
+});
+document.querySelector("#close-role-dialog").addEventListener("click", closeRoleDialog);
+document.querySelector("#cancel-role-dialog").addEventListener("click", closeRoleDialog);
+dialog.addEventListener("close", () => {
+  form.reset();
+  syncRangeOutputs();
+});
 
 form.querySelectorAll('input[type="range"]').forEach((input) => {
-  input.addEventListener("input", () => { input.closest("label").querySelector("output").value = input.value; });
+  input.addEventListener("input", syncRangeOutputs);
 });
 
 form.addEventListener("submit", (event) => {

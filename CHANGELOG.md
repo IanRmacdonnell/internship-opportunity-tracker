@@ -2,6 +2,9 @@
 
 ## Unreleased — Backend foundation prototype
 
+- Consolidated the pipeline into a single spreadsheet-style Opportunities workspace.
+- Fixed Add Opportunity cancellation and close controls so they dismiss and reset the form without creating a record.
+- Removed application funnel analytics from the current interface and codebase.
 - Added a Target List-aware Google Sheets CSV bridge with an approval preview.
 - Added actionable-row filtering, canonical URL deduplication, score provenance, and one-click rollback.
 - Preserved locally owned application status and next actions across repeat spreadsheet imports.

@@ -31,20 +31,3 @@ export function opportunityHealth(opportunity, now = new Date()) {
   }
   return { label: "On track", tone: "healthy", daysToDeadline, daysSincePosted };
 }
-
-export function funnelMetrics(opportunities) {
-  const total = opportunities.length;
-  const applied = opportunities.filter((item) => ["Applied", "Interviewing", "Offer"].includes(item.status)).length;
-  const interviewing = opportunities.filter((item) => ["Interviewing", "Offer"].includes(item.status)).length;
-  const offers = opportunities.filter((item) => item.status === "Offer").length;
-
-  return {
-    total,
-    applied,
-    interviewing,
-    offers,
-    applicationRate: total ? Math.round((applied / total) * 100) : 0,
-    interviewRate: applied ? Math.round((interviewing / applied) * 100) : 0,
-    offerRate: interviewing ? Math.round((offers / interviewing) * 100) : 0,
-  };
-}
