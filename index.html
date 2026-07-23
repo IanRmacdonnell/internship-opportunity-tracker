@@ -20,7 +20,7 @@
         </a>
 
         <nav aria-label="Primary navigation">
-          <a class="nav-item active" href="#pipeline"><span>◆</span> Pipeline</a>
+          <a class="nav-item active" href="#opportunities"><span>◆</span> Opportunities</a>
           <a class="nav-item" href="#insights"><span>◒</span> Insights</a>
           <a class="nav-item" href="#about"><span>◎</span> About</a>
         </nav>
@@ -44,6 +44,7 @@
           <div class="topbar-actions">
             <div class="sync-prototype-card">
               <span id="sync-status">Preparing local workspace…</span>
+              <button id="auth-button" class="secondary-button" hidden>Sign in</button>
               <button id="sync-prototype" class="secondary-button">Sync prototype</button>
             </div>
             <button id="add-role" class="primary-button">+ Add opportunity</button>
@@ -73,25 +74,11 @@
           </article>
         </section>
 
-        <section class="funnel-card" aria-label="Application funnel">
-          <div>
-            <p class="eyebrow">APPLICATION FUNNEL</p>
-            <h2>Momentum, not vanity metrics.</h2>
-          </div>
-          <div class="funnel-stages">
-            <div><strong id="funnel-applied">0%</strong><span>Applied</span></div>
-            <i aria-hidden="true"></i>
-            <div><strong id="funnel-interview">0%</strong><span>Interview conversion</span></div>
-            <i aria-hidden="true"></i>
-            <div><strong id="funnel-offer">0%</strong><span>Offer conversion</span></div>
-          </div>
-        </section>
-
-        <section id="pipeline" class="workspace-card">
+        <section id="opportunities" class="workspace-card">
           <div class="workspace-header">
             <div>
-              <p class="eyebrow">PRIORITIZED PIPELINE</p>
-              <h2>Opportunities</h2>
+              <p class="eyebrow">OPPORTUNITIES</p>
+              <p class="workspace-intro">A sortable, action-focused view of your internship search.</p>
             </div>
             <div class="toolbar">
               <label class="search-box">
@@ -109,6 +96,7 @@
               </select>
               <input id="csv-file" type="file" accept=".csv,text/csv" hidden />
               <button id="import-csv" class="secondary-button">Import CSV</button>
+              <button id="undo-import" class="secondary-button" hidden>Undo import</button>
               <button id="export-data" class="secondary-button">Export JSON</button>
               <button id="reset-data" class="icon-button" title="Restore sample data" aria-label="Restore sample data">↻</button>
             </div>
@@ -118,7 +106,9 @@
             <table>
               <thead>
                 <tr>
-                  <th>Opportunity</th>
+                  <th class="row-number" aria-label="Row number">#</th>
+                  <th>Company</th>
+                  <th>Role</th>
                   <th>Lane</th>
                   <th>Score</th>
                   <th>Priority</th>
@@ -162,7 +152,7 @@
             <p class="eyebrow">NEW OPPORTUNITY</p>
             <h2>Add to your pipeline</h2>
           </div>
-          <button class="close-button" value="cancel" formmethod="dialog" aria-label="Close">×</button>
+          <button id="close-role-dialog" class="close-button" type="button" aria-label="Close">×</button>
         </div>
         <div class="form-grid">
           <label>Company<input name="company" required maxlength="80" /></label>
@@ -187,8 +177,59 @@
           <label class="full-width">Next action<input name="nextAction" required maxlength="160" placeholder="Tailor resume and apply" /></label>
         </div>
         <div class="dialog-actions">
+          <button id="cancel-role-dialog" type="button" class="secondary-button">Cancel</button>
+          <button type="submit" class="primary-button">Add opportunity</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="auth-dialog">
+      <form id="auth-form">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">SECURE CLOUD SYNC</p>
+            <h2>Sign in to Opportunity OS</h2>
+          </div>
+          <button type="button" class="close-button" id="close-auth" aria-label="Close">×</button>
+        </div>
+        <p class="auth-copy">Your Supabase account keeps each workspace isolated with database row-level security.</p>
+        <div class="auth-fields">
+          <label>Email<input name="email" type="email" autocomplete="email" required /></label>
+          <label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" required /></label>
+        </div>
+        <p id="auth-message" class="auth-message" role="status"></p>
+        <div class="dialog-actions">
+          <button type="submit" name="action" value="signup" class="secondary-button">Create account</button>
+          <button type="submit" name="action" value="signin" class="primary-button">Sign in</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="import-dialog" class="wide-dialog">
+      <form id="import-preview-form" method="dialog">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">SAFE IMPORT PREVIEW</p>
+            <h2>Review spreadsheet changes</h2>
+          </div>
+          <button class="close-button" value="cancel" formmethod="dialog" aria-label="Close">×</button>
+        </div>
+        <p id="import-source" class="auth-copy"></p>
+        <div class="import-summary" aria-label="Import summary">
+          <div><strong id="import-add-count">0</strong><span>Add</span></div>
+          <div><strong id="import-update-count">0</strong><span>Update</span></div>
+          <div><strong id="import-skip-count">0</strong><span>Skip</span></div>
+        </div>
+        <p class="import-safety-note">Updates refresh spreadsheet-owned research fields while preserving your Opportunity OS status and next action.</p>
+        <div class="import-preview-table">
+          <table>
+            <thead><tr><th>Action</th><th>Company</th><th>Role</th><th>Reason</th></tr></thead>
+            <tbody id="import-preview-rows"></tbody>
+          </table>
+        </div>
+        <div class="dialog-actions">
           <button value="cancel" formmethod="dialog" class="secondary-button">Cancel</button>
-          <button value="default" class="primary-button">Add opportunity</button>
+          <button id="confirm-import" value="default" class="primary-button">Apply import</button>
         </div>
       </form>
     </dialog>

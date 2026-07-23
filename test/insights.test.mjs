@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { funnelMetrics, opportunityHealth } from "../src/insights.mjs";
+import { opportunityHealth } from "../src/insights.mjs";
 
 test("flags an approaching deadline", () => {
   const health = opportunityHealth(
@@ -17,22 +17,4 @@ test("flags old open listings without an urgent deadline", () => {
     new Date("2026-07-21T12:00:00"),
   );
   assert.equal(health.label, "Listing may be stale");
-});
-
-test("calculates funnel conversion rates", () => {
-  const metrics = funnelMetrics([
-    { status: "Watching" },
-    { status: "Applied" },
-    { status: "Interviewing" },
-    { status: "Offer" },
-  ]);
-  assert.deepEqual(metrics, {
-    total: 4,
-    applied: 3,
-    interviewing: 2,
-    offers: 1,
-    applicationRate: 75,
-    interviewRate: 67,
-    offerRate: 50,
-  });
 });

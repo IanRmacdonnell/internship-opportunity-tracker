@@ -1,0 +1,1 @@
+-- Intentionally empty. Pilot data belongs to authenticated users and is never seeded.

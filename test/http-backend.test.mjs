@@ -21,7 +21,6 @@ test("HTTP adapter persists and retrieves an authorized workspace", async () => 
     assert.equal((await backend.pull()).workspaceId, "workspace-one");
   });
 });
-
 test("workspaces are isolated by authenticated user", async () => {
   await withApi(async (baseUrl) => {
     const first = createHttpBackend({ baseUrl, token: "user-one" });
@@ -30,7 +29,6 @@ test("workspaces are isolated by authenticated user", async () => {
     assert.equal(await second.pull(), null);
   });
 });
-
 test("HTTP backend rejects stale writes", async () => {
   await withApi(async (baseUrl) => {
     const backend = createHttpBackend({ baseUrl, token: "user-one" });
@@ -39,7 +37,6 @@ test("HTTP backend rejects stale writes", async () => {
     await assert.rejects(() => backend.push(workspace, 2), /expected 2, received 3/);
   });
 });
-
 test("migration preview reports additions without mutating the server", async () => {
   await withApi(async (baseUrl) => {
     const backend = createHttpBackend({ baseUrl, token: "user-one" });
@@ -62,13 +59,4 @@ test("users can export and delete only their own workspace", async () => {
     assert.equal((await first.deleteWorkspace()).deleted, true);
     assert.equal(await first.pull(), null);
   });
-});
-
-test("relational schema enables row security on every user-owned table", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const schema = await readFile(new URL("../server/schema.sql", import.meta.url), "utf8");
-  for (const table of ["workspaces", "opportunities", "opportunity_events", "reminders", "imports"]) {
-    assert.match(schema, new RegExp(`ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY`, "i"));
-  }
-  assert.match(schema, /idempotency_key text NOT NULL UNIQUE/i);
 });

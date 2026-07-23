@@ -96,7 +96,7 @@ export function mergeWorkspaces(local, remote, now = new Date()) {
   const events = new Map([...remote.events, ...local.events].map((event) => [event.id, event]));
   const timestamp = isoNow(now);
   return createWorkspace([...byId.values()], {
-    workspaceId: local.workspaceId,
+    workspaceId: remote.workspaceId,
     revision: Math.max(local.revision, remote.revision) + 1,
     updatedAt: timestamp,
     lastSyncedAt: timestamp,

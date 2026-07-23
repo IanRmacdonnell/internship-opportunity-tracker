@@ -8,6 +8,12 @@ test("parses quoted CSV values", () => {
   assert.equal(rows[0].next_action, "Apply, then follow up");
 });
 
+test("parses multiline cells from a Google Sheets CSV export", () => {
+  const rows = parseCsv('company,role,notes\nAcme,Intern,"First line\nSecond line"');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].notes, "First line\nSecond line");
+});
+
 test("normalizes imported opportunities and clamps factors", () => {
   const [opportunity] = importOpportunitiesFromCsv(
     "company,role,status,fit,network\nNorthstar,APM Intern,Ready,14,0",

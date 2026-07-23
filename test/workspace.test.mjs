@@ -29,6 +29,12 @@ test("merges records using the newest opportunity update", () => {
   assert.equal(merged.revision, 4);
 });
 
+test("adopts the remote workspace identity on a second device", () => {
+  const local = createWorkspace([opportunity], { now: NOW, workspaceId: "local-device" });
+  const remote = createWorkspace([opportunity], { now: NOW, workspaceId: "cloud-workspace", revision: 2 });
+  assert.equal(mergeWorkspaces(local, remote, NOW).workspaceId, "cloud-workspace");
+});
+
 test("synchronizes a local workspace through the backend contract", async () => {
   const local = createWorkspace([opportunity], { now: NOW, workspaceId: "w" });
   const backend = createMemoryBackend();
